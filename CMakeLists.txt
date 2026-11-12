@@ -39,6 +39,8 @@ include(cmake/CcpBuildConfigurations.cmake)
 
 option(WITH_MEMORY_TRACKING "Enable tracking of memory allocations." ON)
 
+set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
+
 set(SRC_FILES
         CcpCore.cpp
         CcpAssert.cpp
