@@ -775,10 +775,6 @@ void CcpGetDirectoryContents( const std::wstring& candidate, std::set<std::wstri
 			if( !isSpecial )
 			{
 				std::wstring name = (const wchar_t*)CA2W( result->d_name );
-				for( std::wstring::iterator it = name.begin(); it != name.end(); ++it )
-				{
-					*it = tolower( *it );
-				}
 				tmpResults.insert( name );
 			}
 			resultCode = readdir_r( dpdf, &entry, &result );
