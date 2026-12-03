@@ -229,3 +229,56 @@ TEST(CcpFileUtils, CanGetExecutablePath)
 	auto path = CcpExecutablePath();
 	ASSERT_FALSE(path.empty());
 }
+
+class CcpTempDirectoryUtilityTest : public ::testing::Test
+{
+protected:
+	void SetUp() override
+	{
+		std::string name = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+		tempDirectoryPath = name.append("_tmpdir");
+
+		std::filesystem::remove_all(tempDirectoryPath);
+		ASSERT_FALSE(exists(tempDirectoryPath));
+	}
+
+	void TearDown() override
+	{
+		std::filesystem::remove_all(tempDirectoryPath);
+		ASSERT_FALSE(exists(tempDirectoryPath));
+	}
+
+	std::filesystem::path tempDirectoryPath;
+};
+
+TEST_F(CcpTempDirectoryUtilityTest, CcpGetDirectoryContentsListsCorrectlyCasedEntries)
+{
+	ASSERT_TRUE(std::filesystem::create_directory(tempDirectoryPath));
+	ASSERT_TRUE(std::filesystem::create_directory(tempDirectoryPath / "SubDir"));
+	std::ofstream(tempDirectoryPath / "lower.txt").close();
+	std::ofstream(tempDirectoryPath / "MixedCase.TXT").close();
+
+	std::set<std::wstring> contents;
+	CcpGetDirectoryContents(tempDirectoryPath.wstring(), contents);
+
+	const std::set<std::wstring> expected = { L"lower.txt", L"MixedCase.TXT", L"SubDir" };
+	EXPECT_EQ(expected, contents);
+}
+
+TEST_F(CcpTempDirectoryUtilityTest, CcpGetDirectoryContentsOfEmptyDirectoryIsEmpty)
+{
+	ASSERT_TRUE(std::filesystem::create_directory(tempDirectoryPath));
+
+	std::set<std::wstring> contents;
+	CcpGetDirectoryContents(tempDirectoryPath.wstring(), contents);
+
+	EXPECT_TRUE(contents.empty());
+}
+
+TEST_F(CcpTempDirectoryUtilityTest, CcpGetDirectoryContentsOfMissingDirectoryIsEmpty)
+{
+	std::set<std::wstring> contents;
+	CcpGetDirectoryContents(tempDirectoryPath.wstring(), contents);
+
+	EXPECT_TRUE(contents.empty());
+}
