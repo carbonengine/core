@@ -402,10 +402,6 @@ void CcpGetDirectoryContents( const std::wstring& candidate, std::set<std::wstri
 			if( !isSpecial )
 			{
 				std::wstring name = findFileData.cFileName;
-				for( std::wstring::iterator it = name.begin(); it != name.end(); ++it )
-				{
-					*it = tolower( *it );
-				}
 				tmpResults.insert( name );
 			}
 			isMore = FindNextFileW( h, &findFileData );
