@@ -87,6 +87,10 @@ uint64_t CcpGetTimestampFrequency()
     return 1000000000UL * info.denom / info.numer;
 }
 
+#endif
+
+#if !_WIN32
+
 uint64_t CcpGetTickCount()
 {
 #if 1
@@ -111,7 +115,9 @@ uint64_t CcpGetTickCount()
 #endif
 }
 
-#else
+#endif
+
+#if __linux__
 
 uint64_t CcpGetTimestamp()
 {
@@ -128,11 +134,6 @@ uint64_t CcpGetTimestampFrequency()
 {
 	// clock_gettime returns nanoseconds
 	return 1000000000;
-}
-
-uint64_t CcpGetTickCount()
-{
-    return clock() / ( CLOCKS_PER_SEC / 1000 );
 }
 
 #endif
