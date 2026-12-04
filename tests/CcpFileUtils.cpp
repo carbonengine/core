@@ -19,6 +19,24 @@ const std::wstring ROOT_PATH = L"C:/";
 const std::wstring ROOT_PATH = L"/";
 #endif
 
+// The name "tést_日本", spelled with escapes so the test does not depend on
+// the encoding of this source file.
+// UTF-8 bytes: 't' C3A9 ('é') 's' 't' '_' E697A5 ('日') E69CAC ('本')
+const char NON_ASCII_NAME_UTF8[] = "t\xC3\xA9st_\xE6\x97\xA5\xE6\x9C\xAC";
+// Code points: 't' U+00E9 's' 't' '_' U+65E5 U+672C
+const wchar_t NON_ASCII_NAME_WIDE[] = L"t\x00E9st_\x65E5\x672C";
+
+// Builds dir/<non-ASCII name> in the platform's native encoding, bypassing
+// std::filesystem's own wchar_t conversion.
+std::filesystem::path NonAsciiPath( const std::filesystem::path& dir )
+{
+#if _WIN32
+	return dir / std::wstring( NON_ASCII_NAME_WIDE );
+#else
+	return dir / std::string( NON_ASCII_NAME_UTF8 );
+#endif
+}
+
 }
 
 TEST( CcpFileUtils, CcpGetCurrentWorkingDirectoryIsNotEmpty )
@@ -230,6 +248,50 @@ TEST(CcpFileUtils, CanGetExecutablePath)
 	ASSERT_FALSE(path.empty());
 }
 
+TEST_F(CcpTempFileUtilityTest, CcpIsPathExistingFileFindsExistingFile)
+{
+	std::ofstream(tempFilePath).close();
+
+	EXPECT_TRUE(CcpIsPathExistingFile(tempFilePath.wstring()));
+
+	std::wstring absName;
+	EXPECT_TRUE(CcpIsPathExistingFile(tempFilePath.wstring(), absName));
+	EXPECT_TRUE(std::filesystem::path(absName).is_absolute());
+	EXPECT_TRUE(EndsWith(absName, L"/" + tempFilePath.wstring()));
+	EXPECT_EQ(std::wstring::npos, absName.find(L'\\'));
+}
+
+TEST_F(CcpTempFileUtilityTest, CcpIsPathExistingFileRejectsMissingFile)
+{
+	EXPECT_FALSE(CcpIsPathExistingFile(tempFilePath.wstring()));
+
+	std::wstring absName;
+	EXPECT_FALSE(CcpIsPathExistingFile(tempFilePath.wstring(), absName));
+	EXPECT_TRUE(std::filesystem::path(absName).is_absolute());
+	EXPECT_TRUE(EndsWith(absName, L"/" + tempFilePath.wstring()));
+}
+
+TEST_F(CcpTempFileUtilityTest, CcpIsPathExistingFileNormalizesAbsoluteName)
+{
+	std::ofstream(tempFilePath).close();
+
+	std::wstring expected;
+	ASSERT_TRUE(CcpIsPathExistingFile(tempFilePath.wstring(), expected));
+
+	std::wstring absName;
+	EXPECT_TRUE(CcpIsPathExistingFile(L"./foo/..//" + tempFilePath.wstring(), absName));
+	EXPECT_EQ(expected, absName);
+}
+
+TEST(CcpFileUtils, CcpIsPathExistingFileRejectsEmptyPath)
+{
+	EXPECT_FALSE(CcpIsPathExistingFile(L""));
+
+	std::wstring absName = L"unchanged";
+	EXPECT_FALSE(CcpIsPathExistingFile(L"", absName));
+	EXPECT_EQ(L"unchanged", absName);
+}
+
 class CcpTempDirectoryUtilityTest : public ::testing::Test
 {
 protected:
@@ -281,4 +343,45 @@ TEST_F(CcpTempDirectoryUtilityTest, CcpGetDirectoryContentsOfMissingDirectoryIsE
 	CcpGetDirectoryContents(tempDirectoryPath.wstring(), contents);
 
 	EXPECT_TRUE(contents.empty());
+}
+
+TEST_F(CcpTempDirectoryUtilityTest, CcpIsPathExistingFileAcceptsDirectory)
+{
+	ASSERT_TRUE(std::filesystem::create_directory(tempDirectoryPath));
+
+	EXPECT_TRUE(CcpIsPathExistingFile(tempDirectoryPath.wstring()));
+
+	std::wstring absName;
+	EXPECT_TRUE(CcpIsPathExistingFile(tempDirectoryPath.wstring(), absName));
+}
+
+TEST(CcpFileUtils, NonAsciiTestNameEncodingsAgree)
+{
+	EXPECT_EQ(std::wstring(NON_ASCII_NAME_WIDE), UTF8ToWide(NON_ASCII_NAME_UTF8));
+}
+
+TEST_F(CcpTempDirectoryUtilityTest, CcpIsPathExistingFileHandlesNonAsciiName)
+{
+	ASSERT_TRUE(std::filesystem::create_directory(tempDirectoryPath));
+	std::ofstream(NonAsciiPath(tempDirectoryPath)).close();
+	ASSERT_TRUE(std::filesystem::exists(NonAsciiPath(tempDirectoryPath)));
+
+	const std::wstring name = tempDirectoryPath.wstring() + L"/" + NON_ASCII_NAME_WIDE;
+	EXPECT_TRUE(CcpIsPathExistingFile(name));
+
+	std::wstring absName;
+	EXPECT_TRUE(CcpIsPathExistingFile(name, absName));
+	EXPECT_TRUE(EndsWith(absName, L"/" + tempDirectoryPath.wstring() + L"/" + NON_ASCII_NAME_WIDE));
+}
+
+TEST_F(CcpTempDirectoryUtilityTest, CcpGetDirectoryContentsListsNonAsciiName)
+{
+	ASSERT_TRUE(std::filesystem::create_directory(tempDirectoryPath));
+	std::ofstream(NonAsciiPath(tempDirectoryPath)).close();
+
+	std::set<std::wstring> contents;
+	CcpGetDirectoryContents(tempDirectoryPath.wstring(), contents);
+
+	const std::set<std::wstring> expected = { NON_ASCII_NAME_WIDE };
+	EXPECT_EQ(expected, contents);
 }
