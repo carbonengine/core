@@ -45,3 +45,11 @@ TEST( CcpTime, CanConvertDateTimeToTime )
 	ASSERT_TRUE( TimeFromDateTime( time, dt ) );
 	ASSERT_GT( time, 0 );
 }
+
+TEST( CcpTime, TickCountAdvancesWhileSleeping )
+{
+	// A tick count is wall time: it must keep moving while this process uses no CPU.
+	auto start = CcpGetTickCount();
+	CcpThreadSleep( 200 );
+	ASSERT_GE( CcpGetTickCount() - start, 150u );
+}

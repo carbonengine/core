@@ -132,7 +132,14 @@ uint64_t CcpGetTimestampFrequency()
 
 uint64_t CcpGetTickCount()
 {
-    return clock() / ( CLOCKS_PER_SEC / 1000 );
+	// Wall time, like GetTickCount64 on Windows. Not clock(): that is this process's CPU time,
+	// which stands still while the process idles.
+	timespec ts = {};
+	if( clock_gettime( CLOCK_MONOTONIC, &ts ) != 0 )
+	{
+		return 0;
+	}
+	return uint64_t( ts.tv_sec ) * uint64_t( 1000 ) + uint64_t( ts.tv_nsec / 1000000 );
 }
 
 #endif
