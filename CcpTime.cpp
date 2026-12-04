@@ -5,10 +5,6 @@
 #include <cfloat>
 #include <cmath>
 
-#ifndef _WIN32
-#include <unistd.h>
-#endif
-
 #if _POSIX_VERSION
 #include <sys/time.h>
 #endif
@@ -93,7 +89,7 @@ uint64_t CcpGetTimestampFrequency()
 
 #endif
 
-#if _POSIX_VERSION
+#if !_WIN32
 
 uint64_t CcpGetTickCount()
 {
