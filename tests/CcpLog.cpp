@@ -46,7 +46,6 @@ TEST_F ( CCPLog, TestCanLogSingleLine )
 	CCP_LOG(s);
 
 	EXPECT_EQ( 1, logstack.size() );
-	LogEntry entry = logstack.top();
 }
 
 TEST_F ( CCPLog, TestDefaultLogLevelIsInfo )
