@@ -94,10 +94,10 @@ void CcpStatistics::Update()
 
 
 CcpStaticStatisticsEntry::CcpStaticStatisticsEntry( const char* s, bool b, CcpStatisticsType_t t, const char* desc ) :
-	m_name( s ),
-	m_description( desc ),
 	m_resetPerFrame( b ),
 	m_type( t ),
+	m_name( s ),
+	m_description( desc ),
 	m_value( 0 ),
 	m_raw( 0 ),
 	m_peak( 0 )

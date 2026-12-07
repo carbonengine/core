@@ -549,11 +549,11 @@ private:
 		bool m_isFreed;
 	};
 
-	unsigned int m_entryCount;
-	size_t m_memoryAllocated;
+	unsigned int m_entryCount{0};
+	size_t m_memoryAllocated{0};
 
 	static const unsigned int kStringTableMemorySize = 512*1024;
-	char m_stringTableMemory[kStringTableMemorySize];
+	char m_stringTableMemory[kStringTableMemorySize]{0};
 	StringTable m_strings;
 
 
@@ -562,9 +562,7 @@ private:
 };
 
 CcpMemoryTracker::CcpMemoryTracker()
-	: m_entryCount( 0 )
-	, m_memoryAllocated( 0 )
-	, m_mutex( "MemoryTracker", "m_mutex" )
+	: m_mutex( "MemoryTracker", "m_mutex" )
 {
 	m_strings.Init( m_stringTableMemory, kStringTableMemorySize );
 
