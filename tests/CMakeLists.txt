@@ -36,6 +36,11 @@ if(APPLE)
     target_link_libraries(CcpCoreTest PRIVATE "-framework CoreFoundation")
 endif()
 
+if(MSVC)
+    # We want the POSIX names for portability reasons
+    target_compile_definitions(CcpCoreTest PRIVATE _CRT_NONSTDC_NO_WARNINGS)
+endif()
+
 # CcpCore uses CMAKE_CURRENT_BINARY_DIR as a private include directory which CcpCoreTest requires
 target_include_directories(CcpCoreTest PRIVATE $<TARGET_PROPERTY:CcpCore,INCLUDE_DIRECTORIES>)
 
