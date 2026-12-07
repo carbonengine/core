@@ -225,7 +225,7 @@ TEST_F(CcpTempFileUtilityTest, FileCreationDoesNotTruncateWithoutLock)
 
 	// Insert text into file
 	constexpr std::string_view input = "input";
-	ASSERT_EQ(write(fd, input.data(), input.length()), input.length());
+	ASSERT_EQ(write(fd, input.data(), static_cast<unsigned int>(input.length())), input.length());
 
 	// Ensure text exists
 	constexpr auto bufferSize = input.length() + 1; // adjust for null termination
