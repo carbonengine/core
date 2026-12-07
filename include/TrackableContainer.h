@@ -257,7 +257,7 @@ struct TrackableDelete<T[]>
 	}
 
 	template<class U> 
-	TrackableDelete<T[]>( const TrackableDelete<U[]>& )
+	TrackableDelete( const TrackableDelete<U[]>& )
 	{
 	}
 
