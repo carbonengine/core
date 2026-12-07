@@ -146,7 +146,7 @@ int vsprintf_s( char* buffer, size_t bufferSize, const char* fmt, va_list args )
     {
         return -1;
     }
-    if( result >= bufferSize )
+    if( static_cast<size_t>( result ) >= bufferSize )
     {
         buffer[0] = 0;
         return -1;
@@ -171,7 +171,7 @@ int vsnprintf_s( char* buffer, size_t bufferSize, size_t count, const char* fmt,
         buffer[0] = 0;
         return -1;
     }
-    if( result > bufferSize )
+    if( static_cast<size_t>( result ) > bufferSize )
     {
         if( !truncate )
         {
@@ -179,7 +179,7 @@ int vsnprintf_s( char* buffer, size_t bufferSize, size_t count, const char* fmt,
         }
         return -1;
     }
-    if( result > count && !truncate )
+    if( static_cast<size_t>( result ) > count && !truncate )
     {
         return -1;
     }

@@ -211,7 +211,7 @@ CARBON_CORE_API void LogFuncChannel_v( CcpLogChannel_t& logObject, LogType type,
     
 	char localBuffer[256];
 	char* output = localBuffer;
-	if ( vsnprintf( localBuffer, std::extent_v<decltype(localBuffer)>, format, args ) > ( std::extent_v<decltype(localBuffer)> - 1 ) )
+	if ( static_cast<size_t>( vsnprintf( localBuffer, std::extent_v<decltype(localBuffer)>, format, args ) ) > ( std::extent_v<decltype(localBuffer)> - 1 ) )
 	{
 		int size = vsnprintf( nullptr, 0, format, argCopy1 );
 		if( size < 1 )
