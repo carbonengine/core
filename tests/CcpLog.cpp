@@ -18,8 +18,7 @@ std::stack<LogEntry> logstack;
 void LogTracker( CcpLogChannel_t& logObject, CCP::LogType type, unsigned long userData, const char* message )
 {
 	LogEntry entry;
-	strncpy(entry.message, message, std::extent_v<decltype(entry.message)>);
-	entry.message[std::extent_v<decltype(entry.message)> - 1] = '\0';
+	strncpy_s(entry.message, message, std::extent_v<decltype(entry.message)> - 1);
 	entry.type = type;
 	entry.userData = userData;
 	logstack.push(entry);

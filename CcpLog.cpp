@@ -179,7 +179,7 @@ void LogFuncChannelRaw( CcpLogChannel_t& logObject, LogType type, unsigned long 
 	// s_lastError (above) would be unsafe (since one of the varargs could be s_lastError).
 	if( type == LOGTYPE_ERR )
 	{
-		strncpy( s_lastError, text, std::extent<decltype(s_lastError)>::value - 1 );
+		strncpy_s( s_lastError, text, std::extent_v<decltype(s_lastError)> - 1 );
 	}
 }
 
