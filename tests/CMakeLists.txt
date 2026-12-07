@@ -51,4 +51,5 @@ include(GoogleTest)
 
 set_target_properties(CcpCoreTest PROPERTIES FOLDER "Tests")
 # Test discovery needs to be delayed to PRE_TEST (https://gitlab.kitware.com/cmake/cmake/-/issues/21845)
-gtest_discover_tests(CcpCoreTest DISCOVERY_MODE PRE_TEST)
+# Additionally, on our Intel macOS build agents the default 5 second discovery timeout can be too low
+gtest_discover_tests(CcpCoreTest DISCOVERY_MODE PRE_TEST DISCOVERY_TIMEOUT 30)
