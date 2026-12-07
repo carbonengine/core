@@ -6,6 +6,8 @@
 #include <thread>
 #include <vector>
 
+#include <CcpSecureCrt.h>
+
 char s_largeBuffer[65535]{};
 
 namespace

@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 #include <CcpLog.h>
 
+#include <CcpSecureCrt.h>
 
 struct LogEntry
 {
