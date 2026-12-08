@@ -36,6 +36,11 @@ if(APPLE)
     target_link_libraries(CcpCoreTest PRIVATE "-framework CoreFoundation")
 endif()
 
+if(MSVC)
+    # We want the POSIX names for portability reasons
+    target_compile_definitions(CcpCoreTest PRIVATE _CRT_NONSTDC_NO_WARNINGS)
+endif()
+
 # CcpCore uses CMAKE_CURRENT_BINARY_DIR as a private include directory which CcpCoreTest requires
 target_include_directories(CcpCoreTest PRIVATE $<TARGET_PROPERTY:CcpCore,INCLUDE_DIRECTORIES>)
 
@@ -51,4 +56,5 @@ include(GoogleTest)
 
 set_target_properties(CcpCoreTest PROPERTIES FOLDER "Tests")
 # Test discovery needs to be delayed to PRE_TEST (https://gitlab.kitware.com/cmake/cmake/-/issues/21845)
-gtest_discover_tests(CcpCoreTest DISCOVERY_MODE PRE_TEST)
+# Additionally, on our Intel macOS build agents the default 5 second discovery timeout can be too low
+gtest_discover_tests(CcpCoreTest DISCOVERY_MODE PRE_TEST DISCOVERY_TIMEOUT 30)

@@ -63,8 +63,8 @@ std::string TempFile::GetContents() const
 		{
 			std::unique_ptr<char[]> buffer( new char[length] );
 			fseek( m_stream, 0, SEEK_SET );
-			fread( buffer.get(), 1, length, m_stream );
-			result = std::string( buffer.get(), buffer.get() + length );
+			size_t bytesRead = fread( buffer.get(), 1, length, m_stream );
+			result = std::string( buffer.get(), buffer.get() + bytesRead );
 		}
 	}
 	return result;

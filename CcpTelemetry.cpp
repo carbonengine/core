@@ -16,11 +16,14 @@
 static CcpLogChannel_t s_ch = CCP_LOG_DEFINE_CHANNEL( "Telemetry" );
 
 #if CCP_TELEMETRY_ENABLED
-
+#if _MSC_VER
 #pragma warning(push)
 #pragma warning(disable : 4996)
+#endif
 #include <tracy/Tracy.hpp>
+#if _MSC_VER
 #pragma warning(pop)
+#endif
 #include <tracy/TracyC.h>
 
 /*!

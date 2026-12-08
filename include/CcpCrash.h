@@ -11,9 +11,8 @@
 #define NOINLINE __attribute__((noinline))
 #endif
 
-static NOINLINE void CcpCrashOnPurpose()
+[[noreturn, maybe_unused]] static NOINLINE void CcpCrashOnPurpose()
 #ifdef __clang__
-	__attribute__( ( __analyzer_noreturn__ ) )
 	__attribute__( ( optnone ) )
 #endif
 {

@@ -99,6 +99,7 @@ TEST( CcpThread, TimeoutWhenJoiningThreadDoesNotChangeResult )
 	uint32_t result = 0xfaafaa;
 	auto time = TimeCallInMs( [&] { CcpJoinThreadWithTimeout( handle, 100, result ); } );
 	EXPECT_EQ( 0xfaafaa, result );
+	EXPECT_LT( time, 1000 );
 }
 
 TEST( CcpThread, JoiningThreadSetsThreadResult )

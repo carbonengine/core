@@ -6,6 +6,8 @@
 #include <thread>
 #include <vector>
 
+#include <CcpSecureCrt.h>
+
 char s_largeBuffer[65535]{};
 
 namespace
@@ -179,7 +181,7 @@ void LogFuncChannelRaw( CcpLogChannel_t& logObject, LogType type, unsigned long 
 	// s_lastError (above) would be unsafe (since one of the varargs could be s_lastError).
 	if( type == LOGTYPE_ERR )
 	{
-		strncpy( s_lastError, text, std::extent<decltype(s_lastError)>::value - 1 );
+		strncpy_s( s_lastError, text, std::extent_v<decltype(s_lastError)> - 1 );
 	}
 }
 
@@ -211,7 +213,7 @@ CARBON_CORE_API void LogFuncChannel_v( CcpLogChannel_t& logObject, LogType type,
     
 	char localBuffer[256];
 	char* output = localBuffer;
-	if ( vsnprintf( localBuffer, std::extent_v<decltype(localBuffer)>, format, args ) > ( std::extent_v<decltype(localBuffer)> - 1 ) )
+	if ( static_cast<size_t>( vsnprintf( localBuffer, std::extent_v<decltype(localBuffer)>, format, args ) ) > ( std::extent_v<decltype(localBuffer)> - 1 ) )
 	{
 		int size = vsnprintf( nullptr, 0, format, argCopy1 );
 		if( size < 1 )
