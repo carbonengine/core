@@ -461,11 +461,11 @@ inline ObjScopeGuardImpl2<ObjectType,ReturnType(__stdcall FunctionBaseType::*)(P
 #define CONCATENATE(s1, s2) CONCATENATE_DIRECT(s1, s2)
 #define ANONYMOUS_VARIABLE(str) CONCATENATE(str, __LINE__)
 
-#define ON_BLOCK_EXIT ScopeGuard ANONYMOUS_VARIABLE(scopeGuard) = MakeGuard
-#define ON_BLOCK_EXIT_WITH_UNUSED(v) ScopeGuard ANONYMOUS_VARIABLE(scopeGuard) = MakeGuard(v); ANONYMOUS_VARIABLE(scopeGuard)
+#define ON_BLOCK_EXIT [[maybe_unused]] ScopeGuard ANONYMOUS_VARIABLE(scopeGuard) = MakeGuard
+#define ON_BLOCK_EXIT_WITH_UNUSED(v) [[maybe_unused]] ScopeGuard ANONYMOUS_VARIABLE(scopeGuard) = MakeGuard(v); ANONYMOUS_VARIABLE(scopeGuard)
 
 // Deprecated, please use ON_BLOCK_EXIT, with the member function first
-#define ON_BLOCK_EXIT_OBJ ScopeGuard ANONYMOUS_VARIABLE(scopeGuard) = MakeObjGuard
+#define ON_BLOCK_EXIT_OBJ [[maybe_unused]] ScopeGuard ANONYMOUS_VARIABLE(scopeGuard) = MakeObjGuard
 
 #endif
 
