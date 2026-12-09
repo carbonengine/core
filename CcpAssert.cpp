@@ -125,7 +125,7 @@ public:
 #endif
 	}
 private:
-    const char* m_msg;
+    [[maybe_unused]] const char* m_msg;
 };
 
 void OutputDebugString( const char* msg )
