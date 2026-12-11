@@ -18,7 +18,6 @@
 #endif
 
 #if __linux__
-#include <sys/sysinfo.h>
 #include <sys/resource.h>
 #include <fstream>
 #include <sstream>
@@ -821,12 +820,25 @@ bool CcpGetProcessMemoryInfo( CcpProcessMemoryInfo& result )
 	
 	result.workingSetSize = atoi(residentStr.c_str()) * uint64_t(sysconf(_SC_PAGESIZE));
 
-	struct sysinfo info{};
-	if(sysinfo(&info))
+	result.pageFileUsage = 0;
+	std::ifstream statusFile("/proc/self/status");
+	if (statusFile.is_open())
 	{
-		return false;
+		std::string line;
+		while (std::getline(statusFile, line))
+		{
+			if (line.rfind("VmSwap:", 0) == 0)
+			{
+				std::istringstream vss(line.substr(7));
+				size_t swapKb = 0;
+				if (vss >> swapKb)
+				{
+					result.pageFileUsage = swapKb * 1024;
+				}
+				break;
+			}
+		}
 	}
-	result.pageFileUsage = (info.totalswap - info.freeswap) * uint64_t(info.mem_unit);
 
 	struct rusage usage;
 	if(getrusage(RUSAGE_SELF, &usage))
