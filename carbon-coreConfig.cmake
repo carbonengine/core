@@ -34,5 +34,5 @@ include(${CMAKE_CURRENT_LIST_DIR}/carbon-core.cmake)
 # find_dependency(c CONFIG NO_CMAKE_PATH REQUIRED)
 #
 
-find_dependency(Tracy CONFIG REQUIRED)
+@CARBON_CORE_TRACY_DEPENDENCY@
 
