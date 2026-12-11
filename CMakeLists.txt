@@ -263,8 +263,18 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
                 DESTINATION ${CMAKE_INSTALL_PREFIX}/share/carbon-core
                 FILE carbon-core.cmake
         )
+        if(WITH_TELEMETRY)
+            set(CARBON_CORE_TRACY_DEPENDENCY "find_dependency(Tracy CONFIG REQUIRED)")
+        else()
+            set(CARBON_CORE_TRACY_DEPENDENCY "")
+        endif()
+        configure_file(
+                ${CMAKE_CURRENT_SOURCE_DIR}/carbon-coreConfig.cmake
+                ${CMAKE_CURRENT_BINARY_DIR}/carbon-coreConfig.cmake
+                @ONLY
+        )
         install(
-                FILES carbon-coreConfig.cmake
+                FILES ${CMAKE_CURRENT_BINARY_DIR}/carbon-coreConfig.cmake
                 DESTINATION ${CMAKE_INSTALL_PREFIX}/share/carbon-core
         )
     endif()
